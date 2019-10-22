@@ -1,4 +1,4 @@
-This is an attempt to document how this was built, step by step, as a way for those new with web development in python to see an example of one way to built apps. Keep in mind there are many ways to structure apps and processes you can follow. This is just the way I do it. 
+This is an attempt to document how this was built, step by step, as a way for those new to web development in python to see an example of one way to built apps. Keep in mind there are many ways to structure apps and processes you can follow. This is just the way I do it. 
 
 # Creating an app
 
@@ -16,3 +16,6 @@ I always use pipenv for dependency and environment management, so the first thin
 $ pipenv install django djangorestframework django-filter psycopg2-binary
 ```
 
+## Creating the project
+
+Django has a command line tool called django-admin than can generate a blank project to get you started. You can do this manually if you want it configured differently or even use something more advanced like [cookiecutter](https://cookiecutter-django.readthedocs.io/en/latest/). The latter tends to bit more than I need so I borrow concepts from it's architecture but don't use it as is. The former also requires writing some boilerplate from scratch, so I tend to just use the django-admin and then make a few quick tweaks. 
