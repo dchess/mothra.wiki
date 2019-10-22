@@ -19,3 +19,12 @@ $ pipenv install django djangorestframework django-filter psycopg2-binary
 ## Creating the project
 
 Django has a command line tool called django-admin than can generate a blank project to get you started. You can do this manually if you want it configured differently or even use something more advanced like [cookiecutter](https://cookiecutter-django.readthedocs.io/en/latest/). The latter tends to bit more than I need so I borrow concepts from it's architecture but don't use it as is. The former also requires writing some boilerplate from scratch, so I tend to just use the django-admin and then make a few quick tweaks. 
+
+```bash
+$ cd mothra/
+$ django-admin startproject mothra
+```
+
+### The tweaks
+
+I like the root of the repo to be the same as the project so I will usually move everything up a level and then rename the project folder itself to config because it mostly contains the project settings, wsgi server config, and the main url router. 
