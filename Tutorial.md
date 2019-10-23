@@ -76,7 +76,7 @@ This name change requires also making a few changes in settings.py, wsgi.py, and
 $ pipenv run python manage.py runserver
 ```
 
-## [Second Tweak: change the database](https://github.com/dchess/mothra/commit/96b0cae91e725849a33d04a3d40b2d96503871b9)
+### [Second Tweak: change the database](https://github.com/dchess/mothra/commit/96b0cae91e725849a33d04a3d40b2d96503871b9)
 
 By default, Django uses sqlite as its database, but this will not stand up to a production deployment with data volumes of any substantial size (although to be fair some folks have been able to squeeze quite a bit of performance out of sqlite). Postgres plays really nicely with Django and has native support in Heroku which is where I intend to deploy this initially. 
 
@@ -109,3 +109,44 @@ DATABASES = {
 This serves two purposes: (1) It makes sure I don't expose my database credentials in the repo by accidentally hard-coding them into my settings and (2) makes it easy to change them easily between local development and production deployment. 
 
 At this point I think it's important to step back and get our Docker environment setup and working to handle our local database and web server.
+
+## [Docker setup](https://github.com/dchess/mothra/commit/c53c79ad41a2d56469ed575225af596f713244f6)
+
+For the web app server, I use the [python 3 docker image](https://hub.docker.com/_/python) and add some additional config to leverage pipenv. I create a `Dockerfile` to configure the image for the app. 
+
+### What is a Dockefile?
+From the [Docker Documentation](https://docs.docker.com/engine/reference/builder/):
+
+>Docker can build images automatically by reading the instructions from a `Dockerfile`. A `Dockerfile` is a text document that contains all the commands a user could call on the command line to assemble an image. Using `docker build` users can create an automated build that executes several command-line instructions in succession.
+
+### Explanation of the Directives
+
+```docker
+FROM python:3
+ENV PYTHONUNBUFFERED 1
+WORKDIR /code
+RUN pip install pipenv
+COPY Pipfile .
+RUN pipenv install --system
+COPY ./ .
+```
+
+Let's go through what each line is doing here.
+
+The first directive `FROM python:3` creates the docker image based on the python 3 image from dockerhub. 
+
+The next directive `ENV PYTHONUNBUFFERED 1` sets an environment variable. This prevents Docker from buffering the output from Python in the standard output (stdout). This is a good practice in terms of memory usage and becomes relevant once we start using logging.
+
+The directive `WORKDIR /code` creates the working directory and all the directives that follow will be executed in that directory. I called the directory `code` to identify that this is where I will store all of the code powering the web app server.
+
+The next few commands install the pipenv python library for managing the app's dependencies, copy the `Pipfile` into the docker image from our repo, then installs the dependencies from the `Pipfile`. The install step is passed an additional parameter to bypass installing the dependencies in an virtual env and instead [installing them system wide](https://pipenv.readthedocs.io/en/latest/advanced/#deploying-system-dependencies).
+
+Given that the code is already run in a containerized environment, it is an additional layer of abstraction that I think is unnecessary. It also allows running python with standard commands instead of needing to prefix all commands with `pipenv run` or needing to open the `pipenv shell`. I don't know if this is strictly a best practice or not, but it has made some of the config easier to read and understand.
+
+The final directive copies all files and directories in the project repo into the image. Notice that this is run after the pipenv directives. This is intentional. We first copy in the `Pipfile` alone in order to run the dependency installation step, but if we copy all project files in prior, if even a single python file changes (as it likely will during development) a new build will kick off the dependencies installs all over again, even if nothing has changed in them. 
+
+This is due to [the way Docker handles build caching](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/#add-or-copy):
+
+>If you have multiple `Dockerfile` steps that use different files from your context, `COPY` them individually, rather than all at once. This ensures that each step’s build cache is only invalidated (forcing the step to be re-run) if the specifically required files change.
+
+
