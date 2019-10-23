@@ -66,6 +66,12 @@ And if I open a browser and go to localhost:8000, I should see the default Djang
 
 [[images/django_default_homepage.png]]
 
-### The tweaks
+### [First tweak: change the project folder name](https://github.com/dchess/mothra/commit/7daf9ae8c30f91a0612f52042816ec31ff22c9a0)
 
-I like the root of the repo to be the same as the project so I will usually move everything up a level and then rename the project folder itself to config because it mostly contains the project settings, wsgi server config, and the main url router. 
+I like to rename the project folder itself to config because it mostly contains the project settings, wsgi server config, and the main url router. I find it a little confusing when my repo is the projectname and there is also a folder with the same name inside it and anything that reduces my cognitive load gives me more mental bandwidth to dedicate to writing the code. 
+
+This name change requires also making a few changes in settings.py, wsgi.py, and manage.py. Once again, a simple smoke test after those changes will prevent heart-ache later. 
+
+```bash
+$ pipenv run python manage.py runserver
+```
