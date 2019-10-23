@@ -114,7 +114,7 @@ At this point I think it's important to step back and get our Docker environment
 
 For the web app server, I use the [python 3 docker image](https://hub.docker.com/_/python) and add some additional config to leverage pipenv. I create a `Dockerfile` to configure the image for the app. 
 
-### What is a Dockefile?
+### What is a Dockerfile?
 From the [Docker Documentation](https://docs.docker.com/engine/reference/builder/):
 
 >Docker can build images automatically by reading the instructions from a `Dockerfile`. A `Dockerfile` is a text document that contains all the commands a user could call on the command line to assemble an image. Using `docker build` users can create an automated build that executes several command-line instructions in succession.
