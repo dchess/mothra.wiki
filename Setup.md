@@ -149,4 +149,139 @@ This is due to [the way Docker handles build caching](https://docs.docker.com/de
 
 >If you have multiple `Dockerfile` steps that use different files from your context, `COPY` them individually, rather than all at once. This ensures that each step’s build cache is only invalidated (forcing the step to be re-run) if the specifically required files change.
 
+## [Using Docker-Compose](https://github.com/dchess/mothra/commit/34ae581bbc5d6e2ea0e7b0a7e7fe2150b62bf5bf)
+
+### What is Docker-Compose?
+
+From the [Docker Compose Documentation](https://docs.docker.com/compose/):
+
+>Compose is a tool for defining and running multi-container Docker applications. With Compose, you use a YAML file to configure your application’s services. Then, with a single command, you create and start all the services from your configuration.
+
+### Why do we need this?
+
+For this web app, we'll have two containers (Django web app and PostgreSQL database) that will need to work in tandem and compose will make this much more manageable to coordinate.
+
+### Explanation of the YAML Config
+
+The Compose config has three main sections. The first two define the database and web app services and the last defines a named volume to persist the data from the database.
+
+```yaml
+services:
+  db:
+    restart: always
+    image: postgres:11
+    volumes:
+      - mothra_data:/var/lib/postgresql/data/
+    env_file:
+      - .env
+    ports:
+      - 5432
+  web:
+    restart: always
+    build: .
+    env_file:
+      - .env
+    command: python manage.py runserver 0.0.0.0:80
+    volumes:
+      - .:/code
+    ports:
+      - "80:80"
+
+volumes:
+  mothra_data:
+```
+
+What's going on here?
+
+```yaml
+ web:
+    restart: always
+    build: .
+    env_file:
+      - .env
+    command: python manage.py runserver 0.0.0.0:80
+    volumes:
+      - .:/code
+    ports:
+      - "80:80"
+```
+
+For the web app the config does a few basic things. The command `restart: always` ensures the container will restart automatically as needed. This is helpful because the database needs to up for the web app to connect and this will force the web app to keep checking for the database and retry running until it works. 
+
+Next `build: .` tells Compose to build the web app image from the `Dockerfile` in the current directory. The `env-file` directive then tells Compose where to find the environment variables file.
+
+We then definte what command we want to execute when the container runs with `command: python manage.py runserver 0.0.0.0:80`. This runs Django's local development webserver and maps it to port 80 which will make it available as `http://localhost` in our web browser. 
+
+The `volumes` command then maps our entire project repo to the working directory inside the container. This is so we can do hot reloads while developing. This means we can have the app running, make changes to our codebase, and see them change in the browser with a simple page refresh instead of needing to spin the container down and do a fresh build or restart the containers.
+
+Lastly, it maps port 80 inside the container (where the `runserver` command is serving our app) to our host environment port so we can access the app outside of Docker. 
+
+This all could be configured as a run command but imagine having to remember all those things everytime you wanted to run the app. What a nightmare! This way we define it once and then can forget it until we need to make changes.
+
+```yaml
+db:
+    restart: always
+    image: postgres:11
+    volumes:
+      - mothra_data:/var/lib/postgresql/data/
+    env_file:
+      - .env
+    ports:
+      - 5432
+```
+
+For the database, we do some similar things. I'll focus on what's different here.
+
+We aren't going to modify the published image for postgres so we don't need our own `Dockerfile`. We can just point to a public image and version. We'll want version 11 of postgres so we define the command `image: postgres:11`.
+
+We map the location of the database storage files inside the containter to a named volume in our host system called `mothra_data` that we define separately. 
+
+We define what port postgres will accept connection on with the `ports` command, but don't open it externally to the host system. Only the other Docker container needs access and Compose will create a network between them internally.
+
+Finally, we define the named volume for our database with the following section:
+
+```yaml
+volumes:
+  mothra_data:
+```
+
+### Updating the env vars
+
+At this point we need to add our database connection credentials to our `.env` file before spinning up our containers so our app will be able to talk to the database.
+
+We add the following to our `.env`:
+
+```bash
+POSTGRES_DB=mothra
+POSTGRES_USER=mothra_admin
+POSTGRES_PASSWORD=mysecretpassword
+```
+
+Replace the password with your own secure password.
+
+### Bring up your container network
+
+Now we're ready to spin up our containers and do another smoke test to confirm all this Docker configuration hasn't broken anything.
+
+```bash
+$ docker-compose build
+$ docker-compose up
+```
+
+We should see some logging to stdout and a similar success message. Likewise navigating to `http://localhost` should produce the default Django homepage. You can abort the services with `CTRL+C` in the terminal when you're ready to move on.
+
+We will normally run Compose detached (as a background worker) and can even run both the build and the up commands in a single command:
+
+```bash
+$ docker-compose up -d --build
+```
+
+When we want the services to stop, we run:
+
+```bash
+$ docker-compose down
+```
+
+**Congrats! You've successfully spun up a multi-container network ready for development. We'll dig into some actual Django development in the next section of the tutorial.**
+
 
