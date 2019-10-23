@@ -75,3 +75,37 @@ This name change requires also making a few changes in settings.py, wsgi.py, and
 ```bash
 $ pipenv run python manage.py runserver
 ```
+
+## [Second Tweak: change the database](https://github.com/dchess/mothra/commit/96b0cae91e725849a33d04a3d40b2d96503871b9)
+
+By default, Django uses sqlite as its database, but this will not stand up to a production deployment with data volumes of any substantial size (although to be fair some folks have been able to squeeze quite a bit of performance out of sqlite). Postgres plays really nicely with Django and has native support in Heroku which is where I intend to deploy this initially. 
+
+Replace this section of settings.py:
+
+```python
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
+    }
+}
+```
+
+With this snippet (which will look for database credentials in the environment):
+
+```python
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRES_DB"),
+        "USER": os.getenv("POSTGRES_USER"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+        "HOST": os.getenv("POSTGRES_HOST", "db"),
+        "PORT": os.getenv("POSTGRES_PORT", 5432),
+    }
+}
+```
+
+This serves two purposes: (1) It makes sure I don't expose my database credentials in the repo by accidentally hard-coding them into my settings and (2) makes it easy to change them easily between local development and production deployment. 
+
+At this point I think it's important to step back and get our Docker environment setup and working to handle our local database and web server.
