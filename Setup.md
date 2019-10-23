@@ -110,7 +110,7 @@ This serves two purposes: (1) It makes sure I don't expose my database credentia
 
 At this point I think it's important to step back and get our Docker environment setup and working to handle our local database and web server.
 
-## [Docker setup](https://github.com/dchess/mothra/commit/c53c79ad41a2d56469ed575225af596f713244f6)
+## [Docker setup](https://github.com/dchess/mothra/commit/25e14bc92787338ac4511fbda0d80466e3331903)
 
 For the web app server, I use the [python 3 docker image](https://hub.docker.com/_/python) and add some additional config to leverage pipenv. I create a `Dockerfile` to configure the image for the app. 
 
