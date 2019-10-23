@@ -64,6 +64,8 @@ Quit the server with CONTROL-C.
 
 And if I open a browser and go to localhost:8000, I should see the default Django page.
 
+[[images/django_default_homepage.png]]
+
 ### The tweaks
 
 I like the root of the repo to be the same as the project so I will usually move everything up a level and then rename the project folder itself to config because it mostly contains the project settings, wsgi server config, and the main url router. 
