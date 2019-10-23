@@ -10,7 +10,7 @@ The first thing I do is create an empty repo in github and make sure to add a RE
 
 Then locally, I run `git clone` with the github url for the repo. Before I go any further, I create a feature branch in my local repo with the intention of keeping the master branch free of any commits that haven't been merged by any method other than an approved pull request. To that end, I will also create a branch protection rule in github to require pull requests before merging and that all pull requests require at least one approver. 
 
-## Python dependencies
+## [Python dependencies](https://github.com/dchess/mothra/commit/13195aee1a4c9e267c9279c0756c47d3564dd5eb)
 
 I use [pipenv](https://pipenv-fork.readthedocs.io/en/latest/) for dependency and environment management, so the first thing I will do is use it to install the dependencies I will need. In addition to [Django](https://www.djangoproject.com/), I want to include [Django REST Framework](https://www.django-rest-framework.org/). I will want to have some easy functionality for filtering my API calls as well, so I will install [django-filter](https://django-filter.readthedocs.io/en/master/). Lastly, I know I'm going to want a more robust database than the default sqlite, so I also install the [Postgres](https://pypi.org/project/psycopg2/) adapter. 
 
