@@ -35,7 +35,7 @@ $ pipenv run django-admin startproject mothra .
 
 Before I commit these changes, I will remove the secret key that Django creates in the settings.py file. I could change it later before deploying, but I find that if I do it immediately, I am less likely to accidentally expose anything and it saves me time having to regenerate my own secret key later. 
 
-I will also move that key to a `.env` file and modify the settings.py file to pull that key from the environment instead. 
+⚠️ I will also move that key to a `.env` file and modify the settings.py file to pull that key from the environment instead. 
 
 At this point, I will do a quick [smoke test](https://en.wikipedia.org/wiki/Smoke_testing_(software)) to ensure everything worked by just running the django server and confirm the default homepage loads correctly. 
 
