@@ -76,7 +76,7 @@ Unfortunately there are additional attributes about our users we want to track. 
 
 ### The Accounts App
 
-In the first chapter of this tutorial, we created a Django project but we don't have any apps yet. Confusing right? Well, Django organizes itself as an extensible platform. You can have several apps within a project that share common elements like authentication, but that have distinct self-contained models, views, and templates. To learn more about the MTV version of the MVC architecture pattern check our the [appendix](). 
+In the first chapter of this tutorial, we created a Django project but we don't have any apps yet. Confusing right? Well, Django organizes itself as an extensible platform. You can have several apps within a project that share common elements like authentication, but that have distinct self-contained models, views, and templates. To learn more about the MTV version of the MVC architecture pattern check our the [appendix](https://github.com/dchess/mothra/wiki/Appendix:-MTV-Archiecture). 
 
 I find it helpful to organize parts of my Django project around these apps to distinguish the scope of responsibility. We'll start by creating an accounts app to track data related to user accounts.
 
