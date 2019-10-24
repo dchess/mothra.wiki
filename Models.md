@@ -130,7 +130,7 @@ Our `models.py` will define the class blueprints for our data models. The [Djang
 
 >A model is the single, definitive source of information about your data. It contains the essential fields and behaviors of the data you’re storing. Generally, each model maps to a single database table.
 
-These blueprints will also help use generate migrations that will sync changes you make to your models into your database.
+These blueprints will also generate migrations that will sync changes you make to your models into your database.
 
 First we define the `Grade` model in `models.py`:
 
@@ -249,7 +249,7 @@ $ docker-compose exec web python manage.py migrate
 And we'll see this message:
 
 ```bash
-perations to perform:
+Operations to perform:
   Apply all migrations: accounts, admin, auth, contenttypes, sessions
 Running migrations:
   Applying accounts.0001_initial... OK
