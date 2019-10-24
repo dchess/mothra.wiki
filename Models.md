@@ -118,4 +118,8 @@ INSTALLED_APPS = [
 
 ### The Accounts Data Model
 
+As part of the requirements gathering step for this build, we determined what additional user information we wanted to capture for this app. This is represented in the entity relationship diagram (ERD) below along with how its relates to the `auth_user` model that is standard in Django.
+
 [[images/accounts_erd.png]]
+
+To create the models for our accounts app, we'll start from the right side of this diagram and work our way back to the user. That way we define each foreign key relationship before trying to reference it in the new model.
