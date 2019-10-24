@@ -74,7 +74,7 @@ Click on the users link and you'll see just what the Django admin portal offers 
 
 Unfortunately there are additional attributes about our users we want to track. There are [many ways](https://simpleisbetterthancomplex.com/tutorial/2016/07/22/how-to-extend-django-user-model.html) to do this but I prefer the one-to-one model approach and will build out a `Profile` for users that will contain all the additional information we want to track.
 
-### The Accounts App
+### [The Accounts App](https://github.com/dchess/mothra/commit/9ebf183a836ea6b497134cdd340fa0c8321f6339)
 
 In the first chapter of this tutorial, we created a Django project but we don't have any apps yet. Confusing right? Well, Django organizes itself as an extensible platform. You can have several apps within a project that share common elements like authentication, but that have distinct self-contained models, views, and templates. To learn more about the MTV version of the MVC architecture pattern check our the [appendix](https://github.com/dchess/mothra/wiki/Appendix:-MTV-Archiecture). 
 
@@ -82,4 +82,20 @@ I find it helpful to organize parts of my Django project around these apps to di
 
 ```bash
 $ docker-compose exec web python manage.py startapp accounts
+```
+
+This will create the placeholder files for our app code. You should see this series of files in your repo:
+
+```bash
+accounts/
+├── __init__.py
+├── admin.py
+├── apps.py
+├── migrations
+│   └── __init__.py
+├── models.py
+├── tests.py
+└── views.py
+
+1 directory, 7 files
 ```
