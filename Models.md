@@ -67,3 +67,19 @@ You will be prompted to enter a username, email, and password for your user. Onc
 After logging in you should see:
 
 [[images/django_admin.png]]
+
+Click on the users link and you'll see just what the Django admin portal offers us out of the box. We have built in search, filters, and forms for adding data. Clicking into our admin's user object shows us that not only does Django manage our user attributes like username and email but also has options to manage permissions (including groups) as well as tracking account creation and last login time. You can also see that Django handles password encryption with salted hashes using [SHA256](https://en.wikipedia.org/wiki/SHA-2). I'm glad I didn't have to code all that!
+
+## Extending the User Model
+
+Unfortunately there are additional attributes about our users we want to track. There are [many ways](https://simpleisbetterthancomplex.com/tutorial/2016/07/22/how-to-extend-django-user-model.html) to do this but I prefer the one-to-one model approach and will build out a `Profile` for users that will contain all the additional information we want to track.
+
+### The Accounts App
+
+In the first chapter of this tutorial, we created a Django project but we don't have any apps yet. Confusing right? Well, Django organizes itself as an extensible platform. You can have several apps within a project that share common elements like authentication, but that have distinct self-contained models, views, and templates. To learn more about the MTV version of the MVC architecture pattern check our the [appendix](). 
+
+I find it helpful to organize parts of my Django project around these apps to distinguish the scope of responsibility. We'll start by creating
+
+```bash
+$ docker-compose exec web python manage.py startapp accounts
+```
