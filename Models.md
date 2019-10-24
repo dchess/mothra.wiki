@@ -74,7 +74,7 @@ Click on the users link and you'll see just what the Django admin portal offers 
 
 Unfortunately there are additional attributes about our users we want to track. There are [many ways](https://simpleisbetterthancomplex.com/tutorial/2016/07/22/how-to-extend-django-user-model.html) to do this but I prefer the one-to-one model approach and will build out a `Profile` for users that will contain all the additional information we want to track.
 
-### [Creating the Accounts App](https://github.com/dchess/mothra/commit/9ebf183a836ea6b497134cdd340fa0c8321f6339)
+## [Creating the Accounts App](https://github.com/dchess/mothra/commit/9ebf183a836ea6b497134cdd340fa0c8321f6339)
 
 In the first chapter of this tutorial, we created a Django project but we don't have any apps yet. Confusing right? Well, Django organizes itself as an extensible platform. You can have several apps within a project that share common elements like authentication, but that have distinct self-contained models, views, and templates. To learn more about the MTV version of the MVC architecture pattern check out the [appendix](https://github.com/dchess/mothra/wiki/Appendix:-MTV-Archiecture). 
 
@@ -100,7 +100,7 @@ accounts/
 1 directory, 7 files
 ```
 
-### [Adding the App Config to the Installed Apps](https://github.com/dchess/mothra/commit/73c1a290788c7bafd3fab3df07bf64ed23917e79)
+## [Adding the App Config to the Installed Apps](https://github.com/dchess/mothra/commit/73c1a290788c7bafd3fab3df07bf64ed23917e79)
 
 In order for the app to be recognized by the project, we need to add it to our installed apps in the `settings.py` file:
 
@@ -116,10 +116,145 @@ INSTALLED_APPS = [
 ]
 ```
 
-### The Accounts Data Model
+## The Accounts Data Model
 
 As part of the requirements gathering step for this build, we determined what additional user information we wanted to capture for this app. This is represented in the entity relationship diagram (ERD) below along with how its relates to the `auth_user` model that is standard in Django.
 
 [[images/accounts_erd.png]]
 
 To create the models for our accounts app, we'll start from the right side of this diagram and work our way back to the user. That way we define each foreign key relationship before trying to reference it in the new model.
+
+## [The Grade Model](https://github.com/dchess/mothra/commit/06879fdcecf29194889e037bd081f9feeb2ebf0b)
+
+Our `models.py` will define the class blueprints for our data models. The [Django docs](https://docs.djangoproject.com/en/2.2/topics/db/models/) explain them as:
+
+>A model is the single, definitive source of information about your data. It contains the essential fields and behaviors of the data you’re storing. Generally, each model maps to a single database table.
+
+These blueprints will also help use generate migrations that will sync changes you make to your models into your database.
+
+First we define the `Grade` model in `models.py`:
+
+```python
+from django.db import models
+
+
+class Grade(models.Model):
+    name = models.CharField(max_length=2)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ("name",)
+```
+
+This creates a model called `Grade`. Gives it two fields: id (all models have an id implicitly) and name. And defines the data type of the name field as a string character with a max length of two. It also defines how the model will be displayed when called and how it will be sorted in the admin portal. 
+
+A good question at this point might be, why store grade levels as strings? Shouldn't they be an integer? Well, yes but we'll get to that. For now, consider possibilities like kindergarten and transitional kindergarten which might complicate that. Sure we could capture those as 0 and -1 respectively, but will that be understood by users when filling out their organization's profile? Wouldn't K and TK be more clear? 
+
+Use case will help define how we might need to capture these. Are we going to use these for grade ranges? I.E. grades between 1 and 5 for analysis purposes? We want to capture what grades an organization serves and how that impacts what products they choose. Thus enabling users to identify other organizations similar to themselves when looking for comparison. 
+
+One way to handle that, is to provide multiple ways of thinking about the grade name. What if we provide a grade_level field as an int and a display_name field as string and get the best of both worlds? Let's do that before migrating.
+
+```python
+from django.db import models
+from django.core.validators import MaxValueValidator, MinValueValidator
+
+
+class Grade(models.Model):
+    level = models.IntegerField(validators=[MaxValueValidator(12), MinValueValidator(-1)])
+    name = models.CharField(max_length=2)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ("level",)
+```
+
+We'll also provide some validations to prevent users from entering grades like 100 or -5, which would have no meaning for our use case. 
+
+We'll also need to add this to our `admin.py` for it to show up in the admin portal.
+
+```python
+from django.contrib import admin
+from .models import Grade
+
+
+admin.site.register(Grade)
+```
+
+If we navigate to `http://localhost/admin` we'll see our new model. But if we click on it, we have a problem:
+
+```bash
+ProgrammingError at /admin/accounts/grade/
+relation "accounts_grade" does not exist
+LINE 1: SELECT COUNT(*) AS "__count" FROM "accounts_grade"
+                                          ^
+```
+
+We've forgotten an important step! We need to migrate the database. But before that, we need Django to generate a migration script for us. 
+
+```bash
+$ docker-compose exec web python manage.py makemigrations
+```
+
+Which will result in this terminal message:
+
+```bash
+Migrations for 'accounts':
+  accounts/migrations/0001_initial.py
+    - Create model Grade
+```
+
+Let's look at the content of that migration script.
+
+```python
+# Generated by Django 2.2.6 on 2019-10-24 03:44
+
+import django.core.validators
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    initial = True
+
+    dependencies = [
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='Grade',
+            fields=[
+                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('level', models.IntegerField(validators=[django.core.validators.MaxValueValidator(12), django.core.validators.MinValueValidator(-1)])),
+                ('name', models.CharField(max_length=2)),
+            ],
+            options={
+                'ordering': ('level',),
+            },
+        ),
+    ]
+```
+
+This was automatically generated for us with the previous `makemigrations` command and gives django instructions to use with the ORM when migrating our new schema to the database (independent of the dialect of SQL, postgres in our case). 
+
+To execute this migration, we run:
+
+```bash
+$ docker-compose exec web python manage.py migrate
+```
+
+And we'll see this message:
+
+```bash
+perations to perform:
+  Apply all migrations: accounts, admin, auth, contenttypes, sessions
+Running migrations:
+  Applying accounts.0001_initial... OK
+```
+
+At this point, we can go into our admin portal and start entering grades into our accounts app. But before that, let's add some tests for our model to make sure it's working as intended.
+
+## [Testing the Grade Model]()
