@@ -256,5 +256,3 @@ Running migrations:
 ```
 
 At this point, we can go into our admin portal and start entering grades into our accounts app. But before that, let's add some tests for our model to make sure it's working as intended.
-
-## [Testing the Grade Model]()
