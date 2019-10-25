@@ -1,0 +1,68 @@
+# Unit tests with Pytest
+
+Django has a built in test runner and it works fine. But it is very verbose. I like [pytest](https://docs.pytest.org/en/latest/) in general for testing and we're going to use that to test this app.
+
+## [Installing Pytest]()
+
+First, we need to add a new dependency to our code.
+
+```bash
+$ pipenv install pytest --skip-lock
+```
+
+Because our app dependencies have changed, we'll need to rebuild our docker image.
+
+```bash
+$ docker-compose build
+```
+
+We'll also want to add a config file for pytest so it knows where to find our Django settings and which files to run tests from. Create a file called `pytest.ini` in the root of the repo containing the following:
+
+```ini
+[pytest]
+DJANGO_SETTINGS_MODULE = config.settings
+python_files = tests.py test_*.py *_tests.py
+```
+
+## [Testing the Grade Model]()
+
+Before we start writing our tests, it's worth thinking through what is worth testing. For models, I focus on testing constraints and validations. This allows me to confirm that the things I want to prevent in terms of user input and correctly handled. For our `Grade` model, we have two fields: `level` and `name`. Level must be between -1 and 12, while name should be no longer than 2 characters. Lastly, both are required fields that should not be blank. 
+
+In the *accounts/tests.py* we'll add a few tests. Starting with checking that the string representation of the model conforms to the definition we set.
+
+```python
+import pytest
+from accounts.models import Grade
+
+pytestmark = pytest.mark.django_db
+
+
+def test_grade_string_representation():
+    grade = Grade.objects.create(level=0, name="K")
+    assert str(grade) == grade.name
+```
+
+This code imports our model, configures that tests should use the database and then defines a test that adds a new grade object and asserts that casting the object to a string is equal to the name of the object.
+
+To run this test:
+
+```bash
+$ docker-compose exec web pytest
+```
+
+It should return a nice little interface showing that your tests passed.
+
+```bash
+============================= test session starts ==============================
+platform linux -- Python 3.7.3, pytest-5.2.1, py-1.8.0, pluggy-0.13.0
+Django settings: config.settings (from ini file)
+rootdir: /code, inifile: pytest.ini
+plugins: django-3.6.0
+collected 1 item                                                               
+
+accounts/tests.py .                                                      [100%]
+
+============================== 1 passed in 1.18s ===============================
+```
+
+If you wanted to be very strict about following [TDD](https://en.wikipedia.org/wiki/Test-driven_development) principles you would want to define this test first and then define your code. That way you write a test that fails, then write the code to make it pass. When I'm being a really good developer, I do this. But this tutorial isn't about how to follow best practices. It's about showing how I'm coding this thing in the real world. Don't judge me too harshly! 
