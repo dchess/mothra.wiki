@@ -160,16 +160,16 @@ $ docker-compose exec web pytest
 We should now see:
 
 ```bash
-================================ test session starts =================================
+=============================== test session starts ================================
 platform linux -- Python 3.7.3, pytest-5.2.1, py-1.8.0, pluggy-0.13.0
 Django settings: config.settings (from ini file)
 rootdir: /code, inifile: pytest.ini
 plugins: django-3.6.0
 collected 14 items                                                                     
 
-accounts/tests.py ..............                                                [100%]
+accounts/tests.py ..............                                              [100%]
 
-================================= 14 passed in 1.57s =================================
+================================ 14 passed in 1.57s ================================
 ```
 
 Notice that this is running all our tests, not just the new ones. This allows us to keep adding more coverage and confirming that none of the new additions breaks any of the previous code. This isn't an issue yet, but it can become one as the codebase grows.
