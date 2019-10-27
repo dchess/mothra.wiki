@@ -173,3 +173,61 @@ accounts/tests.py ..............                               [100%]
 ```
 
 Notice that this is running all our tests, not just the new ones. This allows us to keep adding more coverage and confirming that none of the new additions breaks any of the previous code. This isn't an issue yet, but it can become one as the codebase grows.
+
+Also notice that the platform is linux. I am running these on my macbook, but because the tests are running inside the docker container we're able to confirm the tests pass in the environment the app will be deployed too. This should cut down on the "it worked on my machine" errors that can come up during deployments.
+
+## [Organization ]()
+
+Time to add the final related model before creating our user profiles. The organization model will hold the org's name and links to the other three models we've defined so far. In addition, I'm adding a size field to potentially capture either number of schools or number of students (might refactor this later).
+
+```python
+class Organization(models.Model):
+    name = models.CharField(max_length=50)
+    size = models.IntegerField(null=True, blank=True)
+    grades = models.ManyToManyField(Grade)
+    locations = models.ManyToManyField(Location)
+    org_type = models.ForeignKey(OrgType, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ("name",)
+```
+
+Couple of things to call out here. For `size` I'm adding a validation that allows the field to be blank. In some cases, adding a size may not make sense and we wouldn't want that to be a roadblock during account creation. The other is the `PROTECT` argument for the foreign key relation between `Organization` and `OrgType`. The default behavior of deleting a foreign key is a cascade delete trigger. I.E. if you delete an org type then all associated organizations are deleted as well. This is not the behavior we want. By adding setting it to protect the objects, this will throw an error forcing the admin to change the values before deleting. We could also opt to make them `NULL` instead, but I think this will help ensure better data quality and prevent unnecessary deletions.
+
+We'll also add some additional admin portal functionality:
+
+```python
+from django.contrib import admin
+
+
+class OrganizationAdmin(admin.ModelAdmin):
+    list_filter = ("grades", "locations", "org_type")
+```
+
+This will allow us to use the lookup fields to filter the org list from the admin portal easily.
+
+Lastly, we'll add all our new models to the admin portal by registering them.
+
+```python
+from django.contrib import admin
+from .models import Grade, Location, OrgType
+from .models import Organization, OrganizationAdmin
+
+
+admin.site.register(Grade)
+admin.site.register(Location)
+admin.site.register(OrgType)
+admin.site.register(Organization, OrganizationAdmin)
+```
+
+At this point, we run our migrations and add a few more tests.
+
+```bash
+$ docker-compose exec web python manage.py makeigrations
+$ docker-compose exec web python manage.py migrate
+```
+
+## [Organization Tests]()
