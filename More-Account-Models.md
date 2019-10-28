@@ -288,6 +288,12 @@ def test_organization_size_is_not_required(org_type):
     organization = Organization.objects.create(name="Test Org 3", org_type=org_type)
     organization.full_clean()
 ```
+Note that for these tests to work, we need a couple new imports.
+
+```python
+from accounts.models import Organization
+from django.db.models.deletion import ProtectedError
+```
 
 A common pattern for test naming is to use long names which describe what will be tested. In the process of defining these new tests, I notice that I'd forgotten to add a string representation test for location and org type. Yet another reason to follow TDD principles! 
 
