@@ -176,7 +176,7 @@ Notice that this is running all our tests, not just the new ones. This allows us
 
 Also notice that the platform is linux. I am running these on my macbook, but because the tests are running inside the docker container we're able to confirm the tests pass in the environment the app will be deployed too. This should cut down on the "it worked on my machine" errors that can come up during deployments.
 
-## [Organization ]()
+## [Organization ](https://github.com/dchess/mothra/commit/a5de2f8b6e3b49353c9d73caa95f0791281acff9)
 
 Time to add the final related model before creating our user profiles. The organization model will hold the org's name and links to the other three models we've defined so far. In addition, I'm adding a size field to potentially capture either number of schools or number of students (might refactor this later).
 
@@ -230,4 +230,83 @@ $ docker-compose exec web python manage.py makeigrations
 $ docker-compose exec web python manage.py migrate
 ```
 
-## [Organization Tests]()
+## [Organization Tests](https://github.com/dchess/mothra/commit/19dd4801f4a82595a8c27ae03d5f1efda7d45bc5)
+
+Now that we have our organization model defined, we'll add come tests. Because our model has foreign key relations as well as many-to-many relationships, we'll need to create a slightly more complicated fixture to test with. We can leverage some of the existing fixtures though.
+
+```python
+@pytest.fixture
+def organization(location, org_type):
+    # create test grades for HS (9-12)
+    for grade in range(9, 13):
+        Grade.objects.create(level=grade, name=f"{grade}")
+
+    grades = Grade.objects.filter(level__gte=9)
+
+    organization = Organization.objects.create(
+        name="Test Organization", size=12, org_type=org_type
+    )
+    organization.grades.set(grades)
+    organization.save()
+    return organization
+```
+
+The first thing this does is create a grade record for grades 9-12. Then returns a queryset with all of them by filtering where the grade level is greater than or equal to 9. We then create a new organization object and set the grades relation to the result of the previous queryset. Notice how we pass in location and org_type as fixtures. 
+
+Now we can write a few tests.
+
+```python
+def test_organization_name_max_length(organization):
+    with pytest.raises(ValidationError):
+        organization.name = "x" * 51
+        organization.full_clean()
+
+
+def test_organization_size_can_be_null(organization):
+    organization.size = None
+    organization.full_clean()
+
+
+def test_organization_name_is_required(org_type):
+    with pytest.raises(ValidationError):
+        organization = Organization.objects.create(size=10, org_type=org_type)
+        organization.full_clean()
+
+
+def test_org_type_protected_delete(organization, org_type):
+    with pytest.raises(ProtectedError):
+        org_type.delete()
+
+
+def test_org_type_is_required():
+    with pytest.raises(IntegrityError):
+        organization = Organization.objects.create(size=10, name="Test Org 2")
+        organization.full_clean()
+
+
+def test_organization_size_is_not_required(org_type):
+    organization = Organization.objects.create(name="Test Org 3", org_type=org_type)
+    organization.full_clean()
+```
+
+A common pattern for test naming is to use long names which describe what will be tested. In the process of defining these new tests, I notice that I'd forgotten to add a string representation test for location and org type. Yet another reason to follow TDD principles! 
+
+### [Quick fix](https://github.com/dchess/mothra/commit/f2b38149efa9232acdb574bc09deec789efc4bee)
+
+Let's go back and add those missing tests.
+
+```python
+def test_location_string_representation(location):
+    assert str(location) == location.name
+
+def test_org_type_string_representation(org_type):
+    assert str(org_type) == org_type.name
+```
+
+And with that, we're done and can move on to the account profile.
+
+```bash
+$ docker-compose exec web pytest
+```
+
+## Profile Model
