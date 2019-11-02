@@ -364,4 +364,50 @@ $ docker-compose exec web python manage.py makemigrations
 $ docker-compose exec web python manage.py migrate
 ```
 
-## Profile Tests
+## [Profile Tests](https://github.com/dchess/mothra/commit/f9644df92d29106f795ee1a19735f218c2b03bbd)
+
+Given how slim the profile model is, there won't be many tests needed. However, we will need an extra fixture for the user in order to adequately test it.
+
+```python
+@pytest.fixture
+def user():
+    return User.objects.create_user("test_user", password="Testpassword")
+
+
+@pytest.fixture
+def profile(user, organization):
+    return Profile.objects.create(
+        user=user, github_id="test_user", organization=organization
+    )
+
+
+def test_profile_string_representation(profile):
+    assert str(profile) == profile.user.username
+
+
+def test_profile_github_id_max_length(profile):
+    with pytest.raises(ValidationError):
+        profile.github_id = "x" * 40
+        profile.full_clean()
+
+
+def test_profile_organization_is_required(profile):
+    with pytest.raises(ValidationError):
+        profile.organization = None
+        profile.full_clean()
+
+def test_profile_user_is_required(profile):
+    with pytest.raises(ValidationError):
+        profile.user = None
+        profile.full_clean()
+```
+
+Not much new here except the [method for creating a user object](https://docs.djangoproject.com/en/2.2/ref/contrib/auth/#django.contrib.auth.models.UserManager.create_user). This is the preferred method for creating user objects, because it handles the password complexities. You can also pass an `email` parameter, but in this case we aren't using it for any tests. 
+
+You can now run your tests and confirm they pass.
+
+```bash
+$ docker-compose exec web pytest
+```
+
+At this point we're done with all of our account models and tests. We can now move on to building out the data model for products that will be the core data we collect from users.  
