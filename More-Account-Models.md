@@ -316,3 +316,45 @@ $ docker-compose exec web pytest
 ```
 
 ## Profile Model
+
+Finally, we can create our profile model. In it we will capture one additional data point (for now) beyond the default user attributes. In this case, we are interested in capturing the Github username for users to make connecting and sharing repos easier. We will also use the profile model to connect users to organizations. 
+
+```python
+from django.contrib.auth.models import User
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.PROTECT)
+    github_id = models.CharField(max_length=39)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+
+    def __str__(self):
+        return self.user.username
+
+    class Meta:
+        ordering = ("user",)
+```
+
+There are three fields created here. We are establishing a one-to-one relationship between profiles and users. That is to say that every user will have one profile and only one profile. We also create a foreign key relationship to organization. This is basically a many-to-one relationship. In that, many profiles can be linked to a single organization, but a profile can only have one organization. 
+
+For validations, we add a max length to the github id. This seems arbitrary but came from a search of what limits Github places on username length.  We also add some deletion constraints preventing the deletion of the related models unless the profile is removed. We will not want to delete users (at all) but rather disable them, so this will prevent accidentally deleting profiles if a user is deleted, and it will also prevent orphaning profiles if an organization is deleted. 
+
+Some additional functionality will be helpful in the admin portal for working with profiles. 
+
+```python
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "organization")
+    list_filter = ("organization",)
+    search_fields = ["user", "organization"]
+```
+
+This will make sure filtering and searching for user profiles will be simpler. To register this in the admin portal we add the following to `admin.py`.
+
+```python
+from .models import Profile, ProfileAdmin
+
+
+admin.site.register(Profile, ProfileAdmin)
+```
+
+## Profile Tests
