@@ -315,7 +315,7 @@ And with that, we're done and can move on to the account profile.
 $ docker-compose exec web pytest
 ```
 
-## Profile Model
+## [Profile Model](https://github.com/dchess/mothra/commit/d89242437572b290407ccb8552f5a8ee62beb69f)
 
 Finally, we can create our profile model. In it we will capture one additional data point (for now) beyond the default user attributes. In this case, we are interested in capturing the Github username for users to make connecting and sharing repos easier. We will also use the profile model to connect users to organizations. 
 
@@ -355,6 +355,13 @@ from .models import Profile, ProfileAdmin
 
 
 admin.site.register(Profile, ProfileAdmin)
+```
+
+Then we run our migrations.
+
+```bash
+$ docker-compose exec web python manage.py makemigrations
+$ docker-compose exec web python manage.py migrate
 ```
 
 ## Profile Tests
