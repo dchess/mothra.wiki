@@ -115,7 +115,7 @@ class OrgType(models.Model):
 Then create the migration:
 
 ```bash
-$ docker-compose exec web python manage.py makeigrations
+$ docker-compose exec web python manage.py makemigrations
 $ docker-compose exec web python manage.py migrate
 ```
 
