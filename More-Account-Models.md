@@ -226,7 +226,7 @@ admin.site.register(Organization, OrganizationAdmin)
 At this point, we run our migrations and add a few more tests.
 
 ```bash
-$ docker-compose exec web python manage.py makeigrations
+$ docker-compose exec web python manage.py makemigrations
 $ docker-compose exec web python manage.py migrate
 ```
 
