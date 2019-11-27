@@ -7,7 +7,7 @@ Django has a built in test runner and it works fine. But it is very verbose. I l
 First, we need to add a new dependency to our code.
 
 ```bash
-$ pipenv install pytest --skip-lock
+$ pipenv install pytest-django --skip-lock
 ```
 
 Because our app dependencies have changed, we'll need to rebuild our docker image.
